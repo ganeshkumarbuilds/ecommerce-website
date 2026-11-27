@@ -1,4 +1,4 @@
-# 🛒 E-Commerce Website
+2# 🛒 E-Commerce Website
 
 A full-stack e-commerce application featuring a customer-facing shopping platform, a dedicated administration dashboard, and a REST API backend.
 
