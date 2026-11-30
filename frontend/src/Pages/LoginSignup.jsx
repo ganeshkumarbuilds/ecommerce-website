@@ -1,81 +1,11 @@
-import React, { useState } from 'react'
-import './CSS/LoginSignup.css'
-
-const LoginSignup = () => {
-
-  const [state,setState] = useState("Login");
-  const [formData,setFormData] = useState({
-    username:"",
-    password:"",
-    email:""
-  })
-  const changeHandler = (e)=>{
-    setFormData({...formData,[e.target.name]:e.target.value})
-
-  }
-  const login = async () => {
-  console.log("Login Function Executed", formData);
-  const response = await fetch('https://ecommerce-website-backend-xmvr.onrender.com/login', {
-    method: 'POST',
-    headers: {
-      Accept: 'application/form-data',
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(formData),
-  });
-  const responseData = await response.json();
-  if (responseData.success) {
-    localStorage.setItem('auth-token', responseData.token);
-    alert("Welcome back!👋");
-    window.location.replace("/");
-  } else {
-    alert("❌ Login failed! " + responseData.error);
-  }
+import React,{useState} from 'react';
+export default function LoginSignup(){
+ const [signup,setSignup]=useState(false),[error,setError]=useState(''),[busy,setBusy]=useState(false);
+ async function submit(e){
+ e.preventDefault();const body=Object.fromEntries(new FormData(e.currentTarget));setBusy(true);setError('');
+ try{const response=await fetch((process.env.REACT_APP_API_URL||'https://ecommerce-website-backend-xmvr.onrender.com')+(signup?'/signup':'/login'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+ const data=await response.json();if(!data.success)throw Error(data.error||data.errors||'Please check your details.');localStorage.setItem('auth-token',data.token);window.location.assign('/');
+ }catch(err){setError(err.message);}finally{setBusy(false);}
+ }
+ return <main className="account"><h1>{signup?'Create an account':'Welcome back'}</h1><form onSubmit={submit}>{signup&&<label>Name<input name="username" required autoComplete="name"/></label>}<label>Email address<input type="email" name="email" required autoComplete="email"/></label><label>Password<input type="password" name="password" required autoComplete={signup?'new-password':'current-password'}/></label><p role="alert">{error}</p><button className="cta" disabled={busy}>{busy?'Please wait…':signup?'Create account':'Sign in'}</button></form><button className="outline" disabled={busy} onClick={()=>{setSignup(!signup);setError('');}}>{signup?'Already registered? Sign in':'New here? Create an account'}</button></main>;
 }
-
-const signup = async () => {
-  console.log("SignUp Function Executed", formData);
-  const response = await fetch('https://ecommerce-website-backend-xmvr.onrender.com/signup', {
-    method: 'POST',
-    headers: {
-      Accept: 'application/form-data',
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(formData),
-  });
-  const responseData = await response.json();
-  if (responseData.success) {
-    localStorage.setItem('auth-token', responseData.token);
-    alert("Account created successfully!✅");
-    window.location.replace("/");
-  } else {
-    alert("❌ " + responseData.error);
-  }
-}
-  return (
-    <div className='loginsignup'>
-    <div className='loginsignup-container'>
-      <h1>{state}</h1>
-      <div className="loginsignup-fields">
-        {state==="Sign Up"?<input name='username' value={formData.username} onChange={changeHandler} type="text" placeholder='Your Name' />:null}
-        <input name='email' value={formData.email} onChange={changeHandler} type="email" placeholder='Email Address'/>
-        <input name='password' value={formData.password} onChange={changeHandler} type="password" placeholder='Password'/>
-
-
-      </div>
-      <button onClick={()=>{state==="Login"?login():signup()}}>Continue</button>
-      {state==="Sign Up"
-      ?<p className="loginsignup-login">Already Have an Account? <span onClick={()=>{setState("Login")}}>Login Here</span></p>
-      :<p className="loginsignup-login">Create an account? <span onClick={()=>{setState("Sign Up")}}>Click Here</span></p>}
-   
-      <div className="loginsignup-agree">
-        <input type="checkbox" name='' id='' />
-        <p>By Continuing, i agree to the terms and use & privacy  policy</p>
-      </div>
-      </div>
-      
-    </div>
-  )
-}
-
-export default LoginSignup
