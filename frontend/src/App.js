@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useState } from 'react';
-import { BrowserRouter, Link, NavLink, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { BrowserRouter, Link, Navigate, NavLink, Outlet, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ShopContext } from './Context/ShopContext';
 import LoginSignup from './Pages/LoginSignup';
 import hero from './Components/Assests/hero_image.png';
@@ -10,7 +10,7 @@ const departments = { womens: 'Women', mens: 'Men', kids: 'Kids' };
 const categories = { womens: 'women', mens: 'men', kids: 'kid' };
 
 function Header() {
-  const { getTotalCartItems } = useContext(ShopContext);
+  const { authenticated, getTotalCartItems } = useContext(ShopContext);
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
   const { pathname, search } = useLocation();
@@ -19,14 +19,15 @@ function Header() {
     <nav aria-label="Departments">{Object.entries(departments).map(([url,label]) => <NavLink key={url} to={'/'+url}>{label}</NavLink>)}</nav>
     <form role="search" onSubmit={e => { e.preventDefault(); navigate('/shop?q='+encodeURIComponent(query.trim())); }}>
       <input type="search" aria-label="Search products" placeholder="Search the collection" value={query} onChange={e=>setQuery(e.target.value)}/><button aria-label="Submit search">⌕</button></form>
-    <Link to="/saved">Saved</Link>{localStorage.getItem('auth-token') ? <button onClick={()=>{localStorage.removeItem('auth-token'); window.location.assign('/');}}>Sign out</button> : <Link to="/login">Sign in</Link>}
+    <Link to="/saved">Saved</Link>{authenticated ? <button onClick={()=>{localStorage.removeItem('auth-token'); window.location.assign('/');}}>Sign out</button> : <Link to="/login">Sign in</Link>}
     <Link className="baglink" to="/cart">Bag · {getTotalCartItems()}</Link></div></header>;
 }
 
 function Card({product:p}) {
-  const { saved, toggleSaved } = useContext(ShopContext);
+  const navigate = useNavigate();
+  const { authenticated, saved, toggleSaved } = useContext(ShopContext);
   const selected = saved.includes(String(p.id));
-  return <article className="card"><div className="frame"><Link to={'/product/'+p.id}><img loading="lazy" src={p.image} alt={p.name}/></Link><button className="heart" aria-label={(selected?'Unsave ':'Save ')+p.name} aria-pressed={selected} onClick={()=>toggleSaved(p.id)}>{selected?'♥':'♡'}</button></div>
+  return <article className="card"><div className="frame"><Link to={'/product/'+p.id}><img loading="lazy" src={p.image} alt={p.name}/></Link><button className="heart" aria-label={(selected?'Unsave ':'Save ')+p.name} aria-pressed={selected} onClick={()=>authenticated ? toggleSaved(p.id) : navigate("/login",{state:{from:"/product/"+p.id}})}>{selected?'♥':'♡'}</button></div>
     <small>{p.category === 'kid' ? 'Kids' : p.category}</small><Link className="pname" to={'/product/'+p.id}>{p.name}</Link><strong>{money(p.new_price)}</strong> {p.old_price>p.new_price && <del>{money(p.old_price)}</del>}</article>;
 }
 function Grid({items}) { return <div className="grid">{items.map(p=><Card key={p.id} product={p}/>)}</div>; }
@@ -63,8 +64,14 @@ function Bag(){
  const items=all_product.filter(p=>cartItems[p.id]>0);
  return <main className="section listing"><small>YOUR SELECTION</small><h1>Shopping bag</h1>{items.map(p=><div className="bagrow" key={p.id}><img src={p.image} alt=""/><Link to={'/product/'+p.id}>{p.name}</Link><div><button aria-label={'Decrease '+p.name} onClick={()=>removeFromCart(p.id)}>−</button> {cartItems[p.id]} <button aria-label={'Increase '+p.name} onClick={()=>addToCart(p.id)}>+</button></div><strong>{money(p.new_price*cartItems[p.id])}</strong></div>)}{items.length?<h2>Subtotal · {money(getTotalCartAmount())}</h2>:<p>Your bag is empty.</p>}<Link className="cta" to="/shop">Continue shopping →</Link></main>;
 }
+function RequireAccount(){
+ const {authenticated,checking}=useContext(ShopContext);
+ const location=useLocation();
+ if(checking)return <main className="section" role="status">Checking your account...</main>;
+ return authenticated ? <Outlet/> : <Navigate to="/login" replace state={{from:location.pathname+location.search}}/>;
+}
 function Store(){
  const {notice}=useContext(ShopContext);
- return <><Header/><Routes><Route path="/" element={<Home/>}/>{['shop','saved',...Object.keys(departments)].map(section=><Route key={section} path={'/'+section} element={<Catalog section={section}/>}/>)}<Route path="/product/:productId" element={<Detail/>}/><Route path="/cart" element={<Bag/>}/><Route path="/login" element={<LoginSignup/>}/><Route path="*" element={<main className="section"><h1>Page unavailable</h1><Link to="/">Back to shop</Link></main>}/></Routes><footer><Link className="brand" to="/">Shopper<span>.</span></Link><Link to="/shop">Collection</Link><Link to="/saved">Saved pieces</Link><Link to="/cart">Shopping bag</Link></footer><div className={notice?'toast':''} role="status">{notice}</div></>;
+ return <><Header/><Routes><Route path="/" element={<Home/>}/><Route element={<RequireAccount/>}>{['shop','saved',...Object.keys(departments)].map(section=><Route key={section} path={'/'+section} element={<Catalog section={section}/>}/>)}<Route path="/product/:productId" element={<Detail/>}/><Route path="/cart" element={<Bag/>}/></Route><Route path="/login" element={<LoginSignup/>}/><Route path="*" element={<main className="section"><h1>Page unavailable</h1><Link to="/">Back to shop</Link></main>}/></Routes><footer><Link className="brand" to="/">Shopper<span>.</span></Link><Link to="/shop">Collection</Link><Link to="/saved">Saved pieces</Link><Link to="/cart">Shopping bag</Link></footer><div className={notice?'toast':''} role="status">{notice}</div></>;
 }
 export default function App(){return <BrowserRouter><Store/></BrowserRouter>;}
