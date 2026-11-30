@@ -7,7 +7,7 @@
   font-weight: 600;
   margin: 60px 170px;
   text-transform: capitalize;
-  flex-wrap: wrap; /* wraps on small screens */
+  flex-wrap: wrap;
   animation: fadeSlideDown 0.5s ease both;
 }
 
@@ -32,7 +32,7 @@
 }
 
 .breadcrum span:last-child:hover {
-  color: #171717; /* no hover on current page */
+  color: #171717;
 }
 
 .breadcrum span:first-child {

@@ -4,7 +4,6 @@ const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 const fetchUser = require('../middleware/auth');
 
-// Signup
 router.post('/signup', async (req, res) => {
   const check = await User.findOne({ where: { email: req.body.email } });
   if (check) {
@@ -25,7 +24,6 @@ router.post('/signup', async (req, res) => {
   res.json({ success: true, token });
 });
 
-// Login
 router.post('/login', async (req, res) => {
   const user = await User.findOne({ where: { email: req.body.email } });
   if (user) {
@@ -41,7 +39,6 @@ router.post('/login', async (req, res) => {
   }
 });
 
-// Add to cart
 router.post('/addtocart', fetchUser, async (req, res) => {
   let userData = await User.findOne({ where: { id: req.user.id } });
   let cartData = userData.cartData;
@@ -50,7 +47,6 @@ router.post('/addtocart', fetchUser, async (req, res) => {
   res.send('Added');
 });
 
-// Remove from cart
 router.post('/removefromcart', fetchUser, async (req, res) => {
   let userData = await User.findOne({ where: { id: req.user.id } });
   let cartData = userData.cartData;
@@ -61,7 +57,6 @@ router.post('/removefromcart', fetchUser, async (req, res) => {
   res.send('Removed');
 });
 
-// Get cart
 router.post('/getcart', fetchUser, async (req, res) => {
   console.log('GetCart');
   let userData = await User.findOne({ where: { id: req.user.id } });
