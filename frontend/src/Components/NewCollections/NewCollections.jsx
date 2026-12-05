@@ -7,7 +7,7 @@ const NewCollections = (item) => {
   const [new_collection,setNew_collection] = useState([]);
 
   useEffect(()=>{
-    fetch('https://ecommerce-website-backend-xmvr.onrender.com/newcollections')
+    fetch('https://ecommerce-website-cywu.onrender.com/newcollections')
     .then((response)=>response.json())
     .then((data)=>setNew_collection(data))
   },[])

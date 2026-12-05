@@ -6,7 +6,7 @@ const Popular = () => {
 
   const [popularProducts,setPopularProducts] = useState([]);
   useEffect(()=>{
-    fetch('https://ecommerce-website-backend-xmvr.onrender.com/popularinwomen')
+    fetch('https://ecommerce-website-cywu.onrender.com/popularinwomen')
     .then((response)=>response.json())
     .then((data)=>setPopularProducts(data));
 

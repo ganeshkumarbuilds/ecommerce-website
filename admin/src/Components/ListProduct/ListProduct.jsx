@@ -9,7 +9,7 @@ const ListProduct = () => {
   const [allproducts,setAllProducts] = useState([]);
 
   const fetchInfo = async ()=>{
-    await fetch('https://ecommerce-website-backend-xmvr.onrender.com/allproducts')
+    await fetch('https://ecommerce-website-cywu.onrender.com/allproducts')
     .then((res)=>res.json())
     .then((data)=>{setAllProducts(data)});
   }
@@ -20,7 +20,7 @@ const ListProduct = () => {
   },[])
 
   const remove_product = async (id)=>{
-    await fetch('https://ecommerce-website-backend-xmvr.onrender.com/removeproduct',{
+    await fetch('https://ecommerce-website-cywu.onrender.com/removeproduct',{
       method:'POST',
       headers:{
         Accept:'application/json',

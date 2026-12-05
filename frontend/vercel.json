@@ -1,6 +1,6 @@
 {
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://ecommerce-website-backend-xmvr.onrender.com/:path*" },
+    { "source": "/api/:path*", "destination": "https://ecommerce-website-cywu.onrender.com/:path*" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ]
 }
