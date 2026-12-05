@@ -1,7 +1,7 @@
 import React, { createContext, useEffect, useRef, useState } from 'react';
 import catalog from '../Components/Assests/all_product';
+import { api } from '../api';
 export const ShopContext=createContext(null);
-const api=process.env.REACT_APP_API_URL || 'https://ecommerce-website-backend-xmvr.onrender.com';
 function read(key,fallback){try{return JSON.parse(localStorage.getItem(key))||fallback;}catch{return fallback;}}
 export default function ShopContextProvider({children}){
  const token=localStorage.getItem('auth-token');
